@@ -197,12 +197,16 @@ def main():
         if name == "zebra":
             for entry, sample in zip(labels, peaks):
                 entry.update(peak_sample_zero_based=int(sample), time_s=float(sample / fs))
-            result["stimulus_summaries"], result["stimulus_tests"], trials, grid, histograms = stimulus_analysis(
+            summaries, tests, trials, grid, histograms, interactions = stimulus_analysis(
                 peaks / fs, models["K-Means"], events, prep["duration_s"]
             )
+            result["stimulus_summaries"] = summaries
+            result["stimulus_tests"] = tests
+            result["stimulus_cluster_interaction"] = interactions
             save_csv(args.results / "stimulus_trials.csv", trials)
             save_csv(args.results / "stimulus_summaries.csv", result["stimulus_summaries"])
-            save_csv(args.results / "stimulus_tests.csv", result["stimulus_tests"])
+            save_csv(args.results / "stimulus_tests.csv", tests)
+            save_csv(args.results / "stimulus_cluster_interaction.csv", interactions)
             hist_rows = [
                 {"cluster": cluster, "stimulus": name, "start_s": float(start), "end_s": float(end), "rate_hz": float(rate)}
                 for (cluster, name), rates in histograms.items()

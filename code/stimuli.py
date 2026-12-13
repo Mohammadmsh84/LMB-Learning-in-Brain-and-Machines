@@ -14,6 +14,24 @@ def holm(p_values):
     return adjusted
 
 
+def cluster_interaction(changes, design, shuffled):
+    """Test whether paired cluster rate contrasts vary by stimulus type."""
+    centered = changes - changes.mean(axis=1, keepdims=True)
+    grand_mean = centered.mean(axis=0)
+    group_sizes = design.sum(axis=0)
+    means = design.T @ centered / group_sizes[:, None]
+    observed = np.sum(group_sizes[:, None] * (means - grand_mean) ** 2)
+    permuted_means = np.einsum("pti,tc->pic", shuffled, centered) / group_sizes[None, :, None]
+    permuted = np.sum(group_sizes[None, :, None] * (permuted_means - grand_mean) ** 2, axis=(1, 2))
+    total = np.sum((centered - grand_mean) ** 2)
+    return {
+        "trials": len(changes),
+        "clusters": changes.shape[1],
+        "p": float((1 + np.count_nonzero(permuted >= observed - 1e-10)) / (len(shuffled) + 1)),
+        "eta_squared": float(observed / total) if total > 0 else 0.0,
+    }
+
+
 def stimulus_analysis(times, labels, events, duration, seed=402101996):
     onsets = events[:, 0] / 1000
     kinds = events[:, 1].astype(int)
@@ -21,7 +39,7 @@ def stimulus_analysis(times, labels, events, duration, seed=402101996):
     groups = np.unique(labels)
     groups = groups[groups > 0]
     windows = (0.5, 1.0, 1.5)
-    summaries, tests, trials = [], [], []
+    summaries, tests, trials, interactions = [], [], [], []
     grid = np.linspace(-1, 1, 21)
     histograms = {}
     for window in windows:
@@ -31,7 +49,7 @@ def stimulus_analysis(times, labels, events, duration, seed=402101996):
         design = trial_kinds[:, None] == np.array(list(STIMULI))
         shuffled = design[np.argsort(rng.random((9999, len(trial_kinds))), axis=1)].astype(float)
         group_sizes = design.sum(axis=0)
-        current_tests = []
+        current_tests, cluster_changes = [], []
         for cluster in groups:
             cluster_times = np.sort(times[labels == cluster])
             left, middle, right = np.searchsorted(
@@ -40,6 +58,7 @@ def stimulus_analysis(times, labels, events, duration, seed=402101996):
             pre = (middle - left) / window
             post = (right - middle) / window
             delta = post - pre
+            cluster_changes.append(delta)
             grand_mean = delta.mean()
             total_ss = np.sum((delta - grand_mean) ** 2)
             observed = np.sum(group_sizes * ((design.T @ delta) / group_sizes - grand_mean) ** 2)
@@ -76,6 +95,10 @@ def stimulus_analysis(times, labels, events, duration, seed=402101996):
         for test, adjusted in zip(current_tests, holm([row["p"] for row in current_tests])):
             test["p_holm"] = float(adjusted)
         tests.extend(current_tests)
+        comparison = cluster_interaction(np.column_stack(cluster_changes), design, shuffled)
+        interactions.append({"window_s": window, **comparison})
     for test, adjusted in zip(tests, holm([row["p"] for row in tests])):
         test["p_holm_all_windows"] = float(adjusted)
-    return summaries, tests, trials, grid, histograms
+    for test, adjusted in zip(interactions, holm([row["p"] for row in interactions])):
+        test["p_holm_across_windows"] = float(adjusted)
+    return summaries, tests, trials, grid, histograms, interactions

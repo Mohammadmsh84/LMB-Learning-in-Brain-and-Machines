@@ -1,253 +1,265 @@
 % !TeX program = xelatex
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=24mm,top=23mm,bottom=23mm]{geometry}
+\usepackage[margin=24mm,top=22mm,bottom=23mm]{geometry}
+\usepackage{fontspec}
 \usepackage{amsmath,amssymb,booktabs,graphicx,float,xcolor}
 \usepackage[hidelinks]{hyperref}
-\usepackage{xepersian}
-\settextfont[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold,Script=Arabic]{Arad}
-\setlatintextfont{Latin Modern Roman}
+\setmainfont[
+  Path=fonts/,
+  UprightFont=Arad-Regular.ttf,
+  BoldFont=Arad-Bold.ttf,
+  ItalicFont=Arad-Regular.ttf,
+  ItalicFeatures={FakeSlant=0.16},
+  BoldItalicFont=Arad-Bold.ttf,
+  BoldItalicFeatures={FakeSlant=0.16}
+]{Arad}
+\setmonofont{Latin Modern Mono}
 \definecolor{ink}{HTML}{23344A}
-\definecolor{blue}{HTML}{116380}
-\hypersetup{pdftitle={تمرین سوم یادگیری در مغز و ماشین},pdfauthor={محمد مهدی شمسایی}}
+\definecolor{accent}{HTML}{116380}
+\hypersetup{
+  pdftitle={Comparing Unsupervised Spike Sorting Methods on Raw and Pre-Extracted Waveforms},
+  pdfauthor={Mohammad Mahdi Shamsaei},
+  pdfsubject={Signal processing, clustering, and onset-aligned stimulus analysis}
+}
 \graphicspath{{figures/}}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{.46em}
-\setlength{\textfloatsep}{13pt}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{0.2em}
 \setlength{\intextsep}{10pt}
-\renewcommand{\arraystretch}{1.2}
-\renewcommand{\figurename}{شکل}
-\renewcommand{\tablename}{جدول}
-\newcommand{\paperfigure}[3]{%
+\setlength{\textfloatsep}{13pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.16}
+\newcommand{\studytitle}{Comparing Unsupervised Spike Sorting Methods on Raw and Pre-Extracted Waveforms}
+\newcommand{\panel}[4][0.94]{%
   \begin{figure}[H]
     \centering
-    \includegraphics[width=.98\linewidth]{#1}
-    \caption{#2}\label{#3}
+    \includegraphics[width=#1\linewidth]{#2}
+    \caption{#3}\label{#4}
   \end{figure}}
-\newcommand{\dataA}{\lr{zebra\_finch\_data.mat}}
-\newcommand{\dataB}{\lr{spikes.mat}}
 
 \begin{document}
 \hypersetup{pageanchor=false}
 \begin{titlepage}
-  \thispagestyle{empty}
-  \centering
-  \vspace*{28mm}
-  {\large دانشگاه صنعتی شریف\par}
-  \vspace{2mm}
-  {\large دانشکدهٔ مهندسی برق\par}
-  \vfill
-  {\color{blue}\rule{46mm}{1.35pt}\par}
-  \vspace{7mm}
-  {\fontsize{29}{43}\selectfont\bfseries\color{ink} تمرین سوم یادگیری در مغز و ماشین\par}
-  \vspace{6mm}
-  {\Large جداسازی اسپایک‌های عصبی با خوشه‌بندی شکل موج\par}
-  \vfill
-  {\Large\bfseries محمد مهدی شمسایی\par}
-  \vspace{3mm}
-  {\large شمارهٔ دانشجویی \lr{402101996}\par}
-  \vspace{8mm}
-  {\large مدرس دکتر رضا ابراهیم‌پور\par}
-  \vspace{2mm}
-  {\large نیمسال اول سال تحصیلی ۱۴۰۵–۱۴۰۶\par}
-  \vspace*{22mm}
+\thispagestyle{empty}
+\raggedright
+\vspace*{23mm}
+{\large Research article \enspace\textbar\enspace Learning in Brain and Machines\par}
+\vspace{13mm}
+{\color{accent}\rule{42mm}{1.2pt}\par}
+\vspace{7mm}
+{\fontsize{29}{38}\selectfont\bfseries\color{ink}\studytitle\par}
+\vspace{9mm}
+{\large Mohammad Mahdi Shamsaei\par}
+\vspace{2mm}
+Department of Electrical Engineering, Sharif University of Technology\par
+Student ID \texttt{402101996}\par
+\vfill
+{\large Homework 3\par}
+Course instructor Reza Ebrahimpour\par
+First semester, academic year 1405--1406\par
+\vspace*{10mm}
 \end{titlepage}
 \hypersetup{pageanchor=true}
 
-\section*{چکیده}
-شکل موج اسپایک‌های ثبت‌شدهٔ برون‌سلولی اطلاعاتی دربارهٔ منشأ آنها دارد. در این مطالعه پنج روش خوشه‌بندی بر روی اسپایک‌های استخراج‌شده از ثبت فنچ گورخری و یک مجموعهٔ ۴۶۰‌تایی از شکل‌موج‌های آماده مقایسه شدند. در ثبت فنچ، فیلتر میان‌گذر ۲۵۰ تا ۳۰۰۰ هرتز، نرمال‌سازی و آشکارسازی قله‌های مثبت به استخراج ۴۸۸۹ شکل موج انجامید. دو مؤلفهٔ اصلی در دو مجموعه به‌ترتیب ۷۴٫۲۶ و ۸۹٫۳۳ درصد واریانس را توضیح دادند. در فنچ، \lr{DBSCAN} با پوشش ۹۲٫۶۶ درصد و ضریب سیلوئت ۰٫۷۴۹، دو گروه چگالی را جدا کرد. در مجموعهٔ شکل‌موج‌های آماده، \lr{K-Means} و \lr{DBSCAN} برای ۴۵۶ مشاهدهٔ مشترک به افراز یکسان رسیدند. تحلیل نرخ اسپایک فنچ در پنجرهٔ اصلی یک‌ثانیه‌ای اختلاف معناداری بین محرک‌ها نشان نداد. در پنجرهٔ اکتشافی نیم‌ثانیه‌ای، اختلاف در دو خوشه پس از اصلاح هم‌زمان برای سه خوشه و سه پنجره باقی ماند. بنابراین هم تنظیم خوشه‌بندی و هم مقیاس زمانی تحلیل بر تفسیر داده اثر گذاشتند.
+\section*{Abstract}
+\noindent
+\textbf{Background.} Extracellular spike sorting groups detected waveforms into candidate sources. The apparent grouping can depend on detection, the feature representation, and the treatment of outliers.
+\textbf{Methods.} We compared K-Means, Ward agglomeration, a self-organizing map, DBSCAN, and a Gaussian mixture model on a raw zebra finch recording and 460 pre-extracted waveforms. The methods used two principal components. Evaluation included three internal indices, parameter sweeps, a comparison on the observations assigned by DBSCAN, and onset-aligned response analysis for three auditory stimuli.
+\textbf{Results.} The band-pass and positive-peak detector extracted 4,889 waveforms from the finch recording. The two retained components explained 74.26\% and 89.33\% of variance in the finch and pre-extracted datasets, respectively. In the finch data, DBSCAN found two clusters with 92.66\% coverage and a silhouette of 0.749. In the pre-extracted data, DBSCAN, K-Means, and the Gaussian mixture produced the same partition on the 456 observations assigned by DBSCAN. In the finch data, none of the three clusters showed a significant stimulus effect in the primary one-second analysis. Two clusters did show effects in the exploratory half-second analysis after correction across all nine tests.
+\textbf{Conclusions.} The comparison favored a two-group representation of the finch feature space and showed close agreement across the methods on the pre-extracted data. Stimulus effects depended on the time window used to estimate rate changes.
 
-\textbf{واژه‌های کلیدی} \quad جداسازی اسپایک، تحلیل مؤلفه‌های اصلی، خوشه‌بندی چگالی‌محور، پاسخ شنیداری.
+\noindent\textbf{Keywords} \quad spike sorting, principal component analysis, unsupervised clustering, auditory responses, zebra finch
 
-\section{مقدمه}
-در ثبت برون‌سلولی، الکترود می‌تواند فعالیت چند منبع عصبی را هم‌زمان دریافت کند. روش متداول جداسازی اسپایک ابتدا رخدادها را آشکار و هم‌تراز می‌کند، سپس شکل موج‌ها را به چند ویژگی تبدیل می‌کند و رخدادهای مشابه را گروه‌بندی می‌کند \cite{hill}. هدف این تمرین، مقایسهٔ سه روش کلاسیک \lr{K-Means}، خوشه‌بندی سلسله‌مراتبی و \lr{SOM} با \lr{DBSCAN} و مدل آمیختهٔ گاوسی است. در ادامه اثر تعداد خوشه‌ها و آستانه‌های چگالی بررسی می‌شود و برچسب‌های حاصل برای تحلیل نرخ اسپایک پیرامون شروع محرک به کار می‌روند.
+\section{Introduction}
+An extracellular electrode can record waveforms generated by several nearby sources. Spike sorting typically involves filtering a recording, detecting candidate events, extracting a feature representation, and grouping events by waveform similarity \cite{hill}. As a result, each stage can affect the final partition. Positive-peak detection may retain electrical transients, and dimensionality reduction can suppress distinctions between otherwise similar waveform families.
 
-\section{مواد و روش‌ها}
-\subsection{داده‌ها و استخراج شکل موج}
-فایل \dataA{} شامل سیگنال تک‌کانالهٔ \lr{rawSig} با ۹٬۴۷۶٬۸۶۳ نمونه، فرکانس نمونه‌برداری $f_s=30{,}000$ هرتز و ماتریس \lr{events} با ۵۳ ردیف است. طول ثبت ۳۱۵٫۸۹۵ ثانیه بود. ستون اول رخدادها زمان شروع بر حسب میلی‌ثانیه و ستون دوم نوع محرک را مشخص می‌کند. کدهای ۱، ۲ و ۳ به‌ترتیب معرف \lr{BOS} (آواز خود پرنده)، \lr{Tones} (تون‌ها) و \lr{White Noise} (نویز سفید) هستند. شمار ارائه‌ها به‌ترتیب ۱۶، ۲۱ و ۱۶ بود. فایل \dataB{} ماتریس $60\times460$ دارد. برای اینکه ردیف به شکل موج و ستون به نمونهٔ زمانی متناظر باشد، ماتریس ترانهاده شد و شکل موج‌ها به همان صورت ارائه‌شده وارد تحلیل شدند.
+The primary objective of this study was to compare five clustering methods on a raw zebra finch recording and a pre-extracted waveform dataset under a common two-dimensional representation. We varied the number of clusters in K-Means and the density parameters in DBSCAN, and evaluated how exclusion of sparse observations affected the comparison. A second objective was to determine whether waveform clusters in the finch recording differed in their onset-aligned responses to bird's own song, tones, and white noise.
 
-برای ثبت فنچ، یک میان‌گذر \lr{Butterworth} با فرکانس‌های قطع ۲۵۰ و ۳۰۰۰ هرتز، از تبدیل نمونهٔ اولیهٔ مرتبهٔ چهار ساخته شد. پیاده‌سازی به‌صورت مقاطع مرتبهٔ دوم و با فیلترکردن رو‌به‌جلو و رو‌به‌عقب بود. این اجرا تأخیر فازی را حذف می‌کند و پاسخ دامنهٔ تک‌گذر را به توان دو می‌رساند. میانگین از سیگنال فیلترشده کم و حاصل بر انحراف معیار جمعیت تقسیم شد. از \lr{find\_peaks} برای یافتن بیشینه‌های موضعی مثبت با دو شرط زیر استفاده شد.
+\section{Materials and methods}
+\subsection{Data and waveform extraction}
+\texttt{zebra\_finch\_data.mat} contains a single-channel waveform trace (\texttt{rawSig}), the sampling frequency (\texttt{fs}), and a stimulus event table (\texttt{events}). The trace contained 9,476,863 samples at 30 kHz, equivalent to 315.895 s. The event table specifies onset in milliseconds and stimulus type. It contains 16 presentations of the bird's own song (BOS), 21 tone presentations, and 16 white-noise presentations.
+
+\texttt{spikes.mat} contains a $60\times460$ matrix of pre-extracted waveforms. We transposed it to $460\times60$, with one waveform per row, and used it directly. The file provides no recording sampling rate, stimulus times, or source labels.
+
+The finch trace was filtered with a 250--3,000 Hz Butterworth band-pass designed from a fourth-order prototype and implemented as second-order sections. Forward--backward filtering eliminated phase delay and squared the magnitude response of a single pass. We standardized the filtered trace by its global mean and population standard deviation. SciPy's \texttt{find\_peaks} identified positive local maxima using
 \[
-h=3\,\operatorname{std}(z)\approx 3,\qquad
-d=\left\lceil\frac{f_s}{1000}\right\rceil=30\;\text{\lr{samples}}.
+h=3\operatorname{SD}(z), \qquad
+d=\left\lceil f_s/1000\right\rceil=30\ \text{samples},
 \]
-برای قلهٔ واقع در نمونهٔ $p$، بازهٔ $p-15$ تا $p+14$ به‌صورت فراگیر برداشته شد. در نتیجه هر شکل موج ۳۰ نمونه دارد و قله در ستون شانزدهم قرار می‌گیرد. پنجرهٔ ناقص در مرز ثبت حذف می‌شد. هیچ قله‌ای به این علت از داده حذف نشد. هیچ نرمال‌سازی جداگانه‌ای برای تک‌تک شکل موج‌ها اعمال نشد، تا اختلاف دامنهٔ بین رخدادها در تحلیل باقی بماند.
+where $z$ is the standardized trace, $h$ is the minimum peak height, and $d$ is the minimum peak spacing. For an accepted peak at sample $p$, we extracted indices $p-15$ to $p+14$ inclusive, aligning the peak to column 16 of each 30-sample waveform. Windows extending beyond recording boundaries would have been excluded. We retained waveform amplitude differences by applying no additional per-waveform normalization.
 
-\subsection{تحلیل مؤلفه‌های اصلی}
-برای هر دیتاست، از هر ستون ماتریس شکل موج میانگین همان ستون کم شد. اگر $X_c=U\Sigma V^\top$ تجزیهٔ مقدار منفرد ماتریس مرکززدایی‌شده باشد، مختصات خوشه‌بندی از $X_cV_2$ به دست می‌آید که در آن $V_2$ شامل دو ستون اول $V$ است. سهم واریانس هر مؤلفه از $\sigma_i^2/\sum_j\sigma_j^2$ محاسبه شد. هر دو محور با مقیاس اولیهٔ خود حفظ شدند و فاصلهٔ اقلیدسی در همین فضای دوبعدی برای هر پنج روش به کار رفت.
+\subsection{Feature representation}
+For each dataset independently, we removed the mean at each sample index. We decomposed the resulting matrix as $X_c=U\Sigma V^\top$ and used the first two columns of $X_cV$ as scores. The variance fraction for component $i$ was $\sigma_i^2/\sum_j \sigma_j^2$. Both axes retained their native score scale. All model fits and internal metrics used Euclidean geometry on these same scores.
 
-\subsection{پیاده‌سازی الگوریتم‌ها}
-ابتدا چهار روش نیازمند تعداد خوشه از پیش تعیین‌شده با $k=3$ اجرا شدند تا یک شرایط مقایسهٔ مشترک داشته باشند. برای \lr{K-Means}، مقادیر ۲ تا ۸ نیز بررسی شد. هستهٔ پنج روش با عملیات آرایه‌ای و محاسبات عددی پیاده‌سازی شد. برای جست‌وجوی مجاورت در روش چگالی‌محور از درخت \lr{k-d} استفاده شد.
+\subsection{Clustering implementations}
+We implemented the five algorithms using numerical and spatial primitives. A three-cluster setting made the fixed-count methods directly comparable, and the K-Means sweep examined alternative counts. DBSCAN estimated the count from the data.
 
-\begin{itemize}
-  \item \textbf{\lr{K-Means}.} پس از مقداردهی مراکز به روش \lr{K-Means++} \cite{arthur}، هر نقطه به نزدیک‌ترین مرکز تخصیص یافت و مراکز با میانگین نقاط به‌روز شدند. توقف در زمان ثابت‌شدن برچسب‌ها یا رسیدن به ۳۰۰ تکرار بود. از ۲۵ شروع، افراز دارای کمترین مجموع مربعات درون‌خوشه‌ای انتخاب شد.
-  \item \textbf{سلسله‌مراتبی \lr{Ward}.} هزینهٔ ادغام دو گروه $A,B$ برابر $\frac{n_A n_B}{n_A+n_B}\lVert\mu_A-\mu_B\rVert^2$ است \cite{ward}. زنجیرهٔ نزدیک‌ترین همسایه تا رسیدن به دو همسایهٔ متقابل ادامه یافت. سپس فاصله‌های \lr{Ward} با رابطهٔ بازگشتی \lr{Lance–Williams} از فاصله‌های ذخیره‌شده به‌روزرسانی شدند. درخت حاصل بر اساس هزینهٔ ادغام در سه گروه بریده شد. این روش در فضای دوبعدی به زمان و حافظهٔ $O(n^2)$ نیاز دارد و جست‌وجوی تمام زوج‌ها را در هر مرحله تکرار نمی‌کند \cite{mullner}.
-  \item \textbf{\lr{SOM}.} یک شبکهٔ خطی یک‌درسه با نمونه‌های اولیه در صدک‌های ۱۰، ۵۰ و ۹۰ محور اول آموزش دید. در هر کدام از ۸۰ دور، نزدیک‌ترین نرون رقابتی برای هر نقطه تعیین و وزن‌ها با میانگین وزن‌دار داده به‌روز شدند. شعاع همسایگی گاوسی از ۱٫۴ به ۰٫۵ کاهش یافت. شناسهٔ نزدیک‌ترین وزنِ نهایی، برچسب شکل موج را مشخص کرد \cite{kohonen}.
-  \item \textbf{\lr{DBSCAN}.} هر نقطه با دست‌کم \lr{minPts} عضو در همسایگی شعاع $\varepsilon$، با احتساب خودش، هسته در نظر گرفته شد. صف جست‌وجو از هر هستهٔ جدید، هسته‌های متصل و نقاط مرزی را به خوشه افزود. نقاط بدون خوشه با $-1$ مشخص شدند \cite{ester}. تعداد خوشه از این فرایند به دست آمد.
-  \item \textbf{\lr{GMM–EM}.} مدل سه مؤلفه با کوواریانس کامل داشت. گام \lr{E} احتمال عضویت را برای هر مؤلفه در فضای لگاریتمی محاسبه کرد. در گام \lr{M}، میانگین، کوواریانس و وزن مؤلفه‌ها با همان احتمال‌ها به‌روز شدند. یک جملهٔ قطری به اندازهٔ $10^{-5}$ برابر میانگین واریانس دو محور به هر کوواریانس افزوده شد. برچسب نهایی از بیشترین احتمال عضویت در اجرای دارای بالاترین درست‌نمایی بین ۸ شروع به دست آمد \cite{em}.
-\end{itemize}
+\begin{description}
+  \item[K-Means.] We used K-Means++ seeding \cite{arthur} and alternated nearest-centroid assignments with centroid updates. The fit stopped when labels stabilized or after 300 steps. From 25 initializations, we retained the solution with the smallest within-cluster sum of squares. The sweep used $k=2,\ldots,8$.
+  \item[Ward agglomeration.] The merge criterion for groups $A$ and $B$ was the increase in within-cluster sum of squares, $n_An_B\lVert\mu_A-\mu_B\rVert^2/(n_A+n_B)$ \cite{ward}. A nearest-neighbor chain found reciprocal neighbors, and the Lance--Williams recurrence updated cached distances after each merge \cite{mullner}. The implementation uses $O(n^2)$ time and memory for these two-dimensional data and cuts the full tree at three clusters.
+  \item[SOM.] We trained a one-dimensional map of three nodes in batch mode. Node locations were initialized at the 10th, 50th, and 90th percentiles of PC1 with PC2 set to its mean. Each of 80 epochs identified the best matching node for each point and updated nodes by Gaussian-neighborhood-weighted averages. The neighborhood radius decayed from 1.4 to 0.50 map units. Each point received its final best matching node label \cite{kohonen}.
+  \item[DBSCAN.] A point with at least \texttt{minPts} points in its $\varepsilon$ neighborhood, including itself, was treated as a core point. A $k$-d tree supported neighborhood queries, and a queue expanded core-connected components and assigned reachable border points. Observations outside those components received a noise label of $-1$ \cite{ester}.
+  \item[GMM--EM.] We fitted a Gaussian mixture with three full-covariance components using expectation--maximization \cite{em}. The E step used log-space posterior probabilities and the M step updated means, covariances, and mixture weights. We added $10^{-5}$ times the mean feature variance to each covariance diagonal. We retained the largest log likelihood among eight starts and assigned each point to the component with the largest posterior probability.
+\end{description}
 
-\subsection{ارزیابی، انتخاب پارامتر و تحلیل محرک}
-برای هر روش، \lr{Silhouette}، \lr{Davies–Bouldin} و \lr{Calinski–Harabasz} محاسبه شدند. سیلوئت میانگین $(b_i-a_i)/\max(a_i,b_i)$ است که $a_i$ فاصلهٔ میانگین تا نقاط خوشهٔ خود و $b_i$ کمترین میانگین فاصله تا خوشه‌های دیگر است \cite{sil}. شاخص \lr{DB} میانگین بدترین نسبت پراکندگی درون‌خوشه‌ای به فاصلهٔ مراکز و شاخص \lr{CH} نسبت پراکندگی بین‌خوشه‌ای به درون‌خوشه‌ای پس از تقسیم بر درجات آزادی است \cite{db,ch}. سیلوئت و \lr{CH} بزرگ‌تر و \lr{DB} کوچک‌تر مطلوب‌ترند. اگر کمتر از دو خوشه تشکیل شود، سه شاخص تعریف نمی‌شوند.
+\subsection{Internal validation and parameter selection}
+We evaluated silhouette, Davies--Bouldin (DB), and Calinski--Harabasz (CH) indices. For point $i$, silhouette is $(b_i-a_i)/\max(a_i,b_i)$, where $a_i$ is the mean distance to the assigned cluster and $b_i$ is the smallest mean distance to another cluster \cite{sil}. DB averages the worst ratio of cluster scatter to centroid separation. CH compares between-cluster and within-cluster dispersion after adjustment for their degrees of freedom \cite{db,ch}. Higher silhouette and CH and lower DB indicate stronger separation under the corresponding criterion.
 
-برای \lr{DBSCAN}، مقدار مبنا $r_0$ صدک نود فاصله تا دهمین عضو نزدیک در فهرست همسایه‌ها، با احتساب خود نقطه، بود. شعاع‌های \lr{0.25, 0.40, 0.55, 0.75, 1, 1.30, 1.75, 2.50} برابر $r_0$ با \lr{minPts} برابر ۵، ۱۰، ۲۰ و ۳۰ ترکیب شدند. از بین تنظیم‌های دارای حداقل دو خوشه، پوشش دست‌کم ۷۵ درصد و اندازهٔ هر خوشه دست‌کم یک درصد کل داده، تنظیم با بیشترین حاصل‌ضرب پوشش در سیلوئت انتخاب شد. برای \lr{DBSCAN} شاخص‌ها روی نقاط دارای برچسب خوشه محاسبه شدند. برای سنجش اثر حذف نقاط، برچسب‌های ثابت چهار روش دیگر نیز روی همین زیرمجموعه دوباره امتیازدهی شدند.
+For each DBSCAN sweep, an empirical scale $r_0$ was set to the 90th percentile of the distance to the tenth entry in the nearest-neighbor list, counting the query point itself. The grid crossed four \texttt{minPts} values (5, 10, 20, and 30) with eight normalized radii:
+\[
+\varepsilon/r_0\in\{0.25,0.40,0.55,0.75,1.00,1.30,1.75,2.50\}.
+\]
+ Eligible settings assigned at least 75\% of all observations, produced at least two clusters, and placed at least 1\% of all observations in each cluster. We selected the eligible fit with the largest product of silhouette and coverage. Internal metrics were undefined for fits with fewer than two clusters.
 
-تحلیل محرک بر افراز سه‌خوشه‌ای \lr{K-Means} انجام شد تا تمام اسپایک‌های شناسایی‌شده در آن حضور داشته باشند. واحد تحلیل هر بار ارائهٔ محرک بود. برای هر خوشه و هر رخداد، تعداد اسپایک در $[t-w,t)$ و $[t,t+w)$ محاسبه و بر $w$ تقسیم شد. اختلاف نرخ پس از شروع و نرخ پیش از شروع، پاسخ هر رخداد در نظر گرفته شد. پنجرهٔ اصلی $w=1$ ثانیه و پنجره‌های حساسیت ۰٫۵ و ۱٫۵ ثانیه بودند. فاصلهٔ کمینهٔ دو رخداد متوالی ۳٫۶۵۸ ثانیه بود. زمان پایان محرک در فایل داده ارائه نشده است و پنجره‌ها نسبت به شروع تعریف شدند.
+DBSCAN statistics were computed among its assigned observations, with coverage reported for the whole dataset. To account for the difference in evaluated observations, we also scored the unchanged labels from all five methods on the common set assigned by DBSCAN. All parameter selection and metric comparisons used the supplied dataset itself.
 
-از ۹۹۹۹ جایگشت برچسب محرک در سطح رخداد، با حفظ تعداد هر نوع، برای آزمون اختلاف گروهی استفاده شد. آماره مجموع مربعات بین‌گروهی و اندازهٔ اثر $\eta^2$ سهم آن از مجموع مربعات پاسخ بود. آزمون به فرض تبادل‌پذیری رخدادها وابسته است. مقدارهای $p$ با روش \lr{Holm} هم در هر پنجره برای سه خوشه و هم برای مجموع ۹ آزمون نیز اصلاح شدند. فاصله‌های اطمینان ۹۵ درصد با ۱۰٬۰۰۰ بازنمونه‌گیری از رخدادهای هر محرک محاسبه شدند. هیستوگرام نرخ پیرامون رخداد با گام ۱۰۰ میلی‌ثانیه رسم شد.
+\subsection{Onset-aligned auditory analysis}
+We used the three-cluster K-Means solution to preserve all detected finch events and to keep a common interpretation across windows. Each stimulus presentation was the observational unit. For onset $t$ and window length $w$, we counted cluster members in $[t-w,t)$ and $[t,t+w)$, divided each count by $w$, and computed post-onset minus pre-onset rate. The primary window was 1 s per side. We also evaluated 0.5 and 1.5 s windows as sensitivity analyses. The shortest interval between onsets was 3.658 s, and stimulus durations were unavailable.
 
-\section{نتایج}
-\subsection{استخراج اسپایک و فضای ویژگی}
-سیگنال فنچ پس از نرمال‌سازی میانگین تقریباً صفر و واریانس ۱ داشت. آستانهٔ سه انحراف معیار و فاصلهٔ کمینهٔ یک میلی‌ثانیه، ۴۸۸۹ قلهٔ قابل استفاده به‌دست دادند. شکل \ref{fig:filter} تغییر خط پایه و عملکرد آشکارساز را در ۱۸۰ میلی‌ثانیهٔ نخست نشان می‌دهد. بزرگ‌ترین قله نزدیک شروع ثبت و حدود ۵۵٫۸ انحراف معیار بود. تغییر گذرای شدید در همان بخش خام نشان می‌دهد بعضی قله‌های پذیرفته‌شده ممکن است ناشی از آرتیفکت باشند. ماتریس خروجی فنچ اندازهٔ $4889\times30$ و ماتریس دادهٔ آماده اندازهٔ $460\times60$ دارد.
+For each cluster and window, we compared trial-level rate changes across stimulus types using the between-group sum of squares. We shuffled stimulus labels 9,999 times while preserving group counts and estimated $\eta^2$ from the fraction of total variation attributed to stimulus type. We applied the Holm adjustment within each window and across the full family of nine tests. Confidence intervals for each stimulus-specific mean were obtained from 10,000 within-type bootstrap samples of stimulus presentations. Onset-aligned firing rates were visualized in 100 ms bins.
 
-\paperfigure{preprocessing.pdf}{سیگنال خام و سیگنال فیلترشدهٔ فنچ گورخری در ابتدای ثبت. خط‌چین آستانه را نشان می‌دهد و نقاط رنگی قله‌های پذیرفته‌شده‌اند.}{fig:filter}
-\paperfigure{pca_unlabelled.pdf}{فضای ویژگی دوبعدی دو دیتاست قبل از خوشه‌بندی. درصد روی هر محور سهم همان مؤلفه از واریانس کل است.}{fig:pca}
+\section{Results}
+\subsection{Extracted waveforms and principal components}
+The detector retained 4,889 positive peaks from the normalized finch recording and excluded no candidate at a window boundary. A large transient at the start of the trace reached approximately 55.8 normalized standard deviations and was retained by the detector (Figure~\ref{fig:filter}). The analysis arrays therefore comprised $4{,}889\times30$ detected finch waveforms and $460\times60$ pre-extracted waveforms.
 
-در فنچ، مؤلفه‌های اول و دوم به‌ترتیب ۵۹٫۹۵ و ۱۴٫۳۱ درصد واریانس را توضیح دادند. ابر مرکزی پهن است و مسیرهای کمتراکم به سمت دامنه‌های دورتر امتداد دارند. در \dataB{} این مقادیر ۷۵٫۴۹ و ۱۳٫۸۵ درصد بود و سه ناحیهٔ متراکم در تصویر دیده می‌شود. در نتیجه، شواهد تصویری برای تعداد ثابت خوشه در دو مجموعه یکسان نیست.
+The first two PCs captured 59.95\% and 14.31\% of the variance in the finch data, and 75.49\% and 13.85\% in the pre-extracted data, respectively (Figure~\ref{fig:pca}). The finch scores had a broad central concentration and sparse extensions. The pre-extracted scores formed three visually distinct concentrations.
 
-\subsection{مقایسهٔ پنج روش}
+\panel[0.87]{preprocessing.pdf}{The first 180 ms of the raw and standardized band-pass-filtered zebra finch recording. Detected peaks are marked relative to the three-standard-deviation threshold. The early transient passes the detector.}{fig:filter}
+\panel[0.90]{pca_unlabelled.pdf}{The first two principal-component scores before clustering. Fractions printed on the axes refer to total waveform variance within each dataset.}{fig:pca}
+
+\subsection{Method comparison}
+In the finch data, the selected DBSCAN fit used $\varepsilon=2.548$ and \texttt{minPts}$=20$ and found groups of 4,129 and 401 waveforms. It left 359 observations unassigned. Among methods assigning all finch points at $k=3$, GMM had the highest silhouette (0.587), while K-Means had the lowest DB and highest CH (Table~\ref{tab:overall}). GMM's combination of higher silhouette and poorer centroid-based scores indicates that the metrics responded differently to the arrangement and spread of its groups (Figure~\ref{fig:zebra}).
+
+In the pre-extracted data, DBSCAN used $\varepsilon=0.4642$ and \texttt{minPts}$=30$, finding groups of 167, 151, and 138 waveforms and leaving four points unassigned. All methods identified the three major concentrations, with disagreements mainly near boundaries (Figure~\ref{fig:spikes}).
+
 \begin{table}[H]
 \centering
-\caption{شاخص‌های خوشه‌بندی. پوشش نسبت داده‌های دارای برچسب خوشه است.}
+\caption{Internal validation. DBSCAN metrics use assigned observations. The other fits use all observations.}
 \label{tab:overall}
 \small
 \begin{tabular}{lrrrrrr}
 \toprule
-روش & خوشه & تعداد & پوشش (\%) & \lr{Silhouette} $\uparrow$ & \lr{DB} $\downarrow$ & \lr{CH} $\uparrow$ \\
+Method & Clusters & Assigned & Coverage (\%) & Silhouette $\uparrow$ & DB $\downarrow$ & CH $\uparrow$ \\
 \midrule
-\multicolumn{7}{r}{\textbf{فنچ گورخری}} \\
-\lr{K-Means} & ۳ & ۴۸۸۹ & ۱۰۰ & ۰٫۳۴۵ & ۰٫۹۰۶ & ۵۹۴۰٫۵ \\
-\lr{Ward} & ۳ & ۴۸۸۹ & ۱۰۰ & ۰٫۳۱۷ & ۰٫۹۲۶ & ۵۵۱۸٫۶ \\
-\lr{SOM} & ۳ & ۴۸۸۹ & ۱۰۰ & ۰٫۳۲۷ & ۰٫۹۵۸ & ۵۴۹۰٫۹ \\
-\lr{DBSCAN} & ۲ & ۴۵۳۰ & ۹۲٫۶۶ & \textbf{۰٫۷۴۹} & \textbf{۰٫۳۴۱} & \textbf{۹۳۷۵٫۰} \\
-\lr{GMM–EM} & ۳ & ۴۸۸۹ & ۱۰۰ & ۰٫۵۸۷ & ۲٫۶۵۲ & ۲۵۰۴٫۴ \\
+\multicolumn{7}{l}{\textbf{Zebra finch recording}} \\
+K-Means & 3 & 4,889 & 100.00 & 0.345 & 0.906 & 5,940.5 \\
+Ward & 3 & 4,889 & 100.00 & 0.317 & 0.926 & 5,518.6 \\
+SOM & 3 & 4,889 & 100.00 & 0.327 & 0.958 & 5,490.9 \\
+DBSCAN & 2 & 4,530 & 92.66 & \textbf{0.749} & \textbf{0.341} & \textbf{9,375.0} \\
+GMM--EM & 3 & 4,889 & 100.00 & 0.587 & 2.652 & 2,504.4 \\
 \midrule
-\multicolumn{7}{r}{\textbf{شکل‌موج‌های آماده}} \\
-\lr{K-Means} & ۳ & ۴۶۰ & ۱۰۰ & ۰٫۷۴۵ & ۰٫۳۶۳ & ۳۸۶۰٫۱ \\
-\lr{Ward} & ۳ & ۴۶۰ & ۱۰۰ & ۰٫۷۳۴ & ۰٫۳۷۱ & ۳۴۸۲٫۸ \\
-\lr{SOM} & ۳ & ۴۶۰ & ۱۰۰ & ۰٫۷۴۴ & ۰٫۳۶۵ & ۳۸۴۰٫۳ \\
-\lr{DBSCAN} & ۳ & ۴۵۶ & ۹۹٫۱۳ & \textbf{۰٫۷۵۵} & \textbf{۰٫۳۴۷} & \textbf{۴۱۱۵٫۴} \\
-\lr{GMM–EM} & ۳ & ۴۶۰ & ۱۰۰ & ۰٫۷۴۳ & ۰٫۳۶۲ & ۳۷۶۱٫۴ \\
+\multicolumn{7}{l}{\textbf{Pre-extracted waveforms}} \\
+K-Means & 3 & 460 & 100.00 & 0.745 & 0.363 & 3,860.1 \\
+Ward & 3 & 460 & 100.00 & 0.734 & 0.371 & 3,482.8 \\
+SOM & 3 & 460 & 100.00 & 0.744 & 0.365 & 3,840.3 \\
+DBSCAN & 3 & 456 & 99.13 & \textbf{0.755} & \textbf{0.347} & \textbf{4,115.4} \\
+GMM--EM & 3 & 460 & 100.00 & 0.743 & 0.362 & 3,761.4 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-در فنچ، \lr{DBSCAN} با $\varepsilon=2.548$ و \lr{minPts=20} دو خوشه با ۴۱۲۹ و ۴۰۱ نقطه یافت و ۳۵۹ نقطه را نویز تشخیص داد. در افراز سه‌گروهی، روش‌های مرکزگرا ابر اصلی را تقسیم کردند. \lr{GMM} با کوواریانس کامل شکل کشیدهٔ گروه‌ها را بهتر پوشاند و بین روش‌های دارای پوشش کامل بالاترین سیلوئت را داشت. بااین‌حال نسبت فاصلهٔ مراکز به پراکندگی آن ضعیف بود و \lr{DB} بالاتر و \lr{CH} پایین‌تر به دست آمد. در میان چهار روش دارای پوشش کامل، \lr{K-Means} کمترین \lr{DB} و بیشترین \lr{CH} را داشت.
-
-در دادهٔ آماده، تنظیم $\varepsilon=0.4642$ و \lr{minPts=30} سه گروه ۱۶۷، ۱۵۱ و ۱۳۸تایی و چهار نقطهٔ نویز تولید کرد. چیدمان سه گروه در شکل \ref{fig:spikes} در هر پنج روش دیده می‌شود. اختلاف امتیازهای روش‌ها کم بود و بخش عمدهٔ تفاوت در مرز خوشه‌ها قرار داشت.
+DBSCAN retained its higher scores on all three indices when the finch comparison was restricted to the same 4,530 points (Table~\ref{tab:matched}). This comparison still favored the DBSCAN-selected subset and retained two DBSCAN groups versus three groups in the fixed-count fits. On the 456 common points of the pre-extracted dataset, DBSCAN, K-Means, and GMM produced identical partitions, allowing for label permutations. Their apparent differences in full-dataset rankings therefore reflected use of different points in the evaluation. The cluster-average waveforms show systematic amplitude and shape differences within each dataset (Figure~\ref{fig:waves}).
 
 \begin{table}[H]
 \centering
-\caption{مقایسه بر روی نقاط مشترک پذیرفته‌شده توسط \lr{DBSCAN}. در هر خانه به‌ترتیب سیلوئت، \lr{DB} و \lr{CH} آمده است.}
+\caption{Validation on a fixed set of observations assigned by DBSCAN. Each cell reports silhouette, DB, and CH, in that order.}
 \label{tab:matched}
 \small
 \begin{tabular}{lcc}
 \toprule
-روش & فنچ، ۴۵۳۰ نقطه & شکل‌موج‌های آماده، ۴۵۶ نقطه \\
+Method & Zebra finch, $n=4{,}530$ & Pre-extracted, $n=456$ \\
 \midrule
-\lr{K-Means} & \lr{0.360 / 0.869 / 8128.6} & \lr{0.755 / 0.347 / 4115.4} \\
-\lr{Ward} & \lr{0.331 / 0.893 / 7700.1} & \lr{0.745 / 0.356 / 3768.3} \\
-\lr{SOM} & \lr{0.358 / 0.911 / 7777.2} & \lr{0.754 / 0.349 / 4088.7} \\
-\lr{DBSCAN} & \lr{0.749 / 0.341 / 9375.0} & \lr{0.755 / 0.347 / 4115.4} \\
-\lr{GMM–EM} & \lr{0.487 / 2.133 / 3739.5} & \lr{0.755 / 0.347 / 4115.4} \\
+K-Means & 0.360 / 0.869 / 8,128.6 & 0.755 / 0.347 / 4,115.4 \\
+Ward & 0.331 / 0.893 / 7,700.1 & 0.745 / 0.356 / 3,768.3 \\
+SOM & 0.358 / 0.911 / 7,777.2 & 0.754 / 0.349 / 4,088.7 \\
+DBSCAN & 0.749 / 0.341 / 9,375.0 & 0.755 / 0.347 / 4,115.4 \\
+GMM--EM & 0.487 / 2.133 / 3,739.5 & 0.755 / 0.347 / 4,115.4 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-در زیرمجموعهٔ مشترک فنچ، برتری سه شاخص برای افراز دوبخشی \lr{DBSCAN} باقی ماند. این زیرمجموعه با خود \lr{DBSCAN} انتخاب شده و تعداد خوشه‌ها هم برابر نیست، بنابراین نتیجه به مقایسهٔ این افرازها محدود است. در دادهٔ آماده، \lr{K-Means}، \lr{GMM–EM} و \lr{DBSCAN} در ۴۵۶ مشاهدهٔ مشترک عضویت‌های یکسانی، تا جابه‌جایی نام خوشه‌ها، ایجاد کردند. پس بهبود عددی \lr{DBSCAN} در جدول \ref{tab:overall} برای دادهٔ آماده به کنار گذاشتن چهار نقطه مربوط بود.
+\panel[0.90]{zebra_clusters.pdf}{Cluster assignments for the zebra finch waveforms on common PC axes. Gray crosses mark unassigned DBSCAN points. Cluster IDs are ordered by size within a fit and do not imply agreement across fits.}{fig:zebra}
+\panel[0.90]{spikes_clusters.pdf}{Cluster assignments for the pre-extracted waveforms on common PC axes. The main disagreements concern points near cluster boundaries.}{fig:spikes}
+\panel[0.88]{mean_waveforms.pdf}{Mean waveform and a band of one within-cluster standard deviation for the three K-Means groups. The finch time axis is aligned to the positive peak. The pre-extracted data use sample index because their sampling rate is unavailable.}{fig:waves}
 
-\paperfigure{zebra_clusters.pdf}{خوشه‌بندی فنچ در فضای \lr{PCA}. در راهنمای هر پنل، تعداد نقاط هر خوشه آمده است. در \lr{DBSCAN} نقاط خاکستری نویز هستند. شماره‌های خوشه در هر روش با اندازهٔ خوشه مرتب شدند.}{fig:zebra}
-\paperfigure{spikes_clusters.pdf}{خوشه‌بندی مجموعهٔ شکل‌موج‌های آماده. هر پنل از محورهای مشترک همان مجموعه استفاده می‌کند.}{fig:spikes}
-\paperfigure{mean_waveforms.pdf}{میانگین شکل موج و نوار یک انحراف معیار در سه خوشهٔ \lr{K-Means}. شاخص نمونهٔ فنچ به میلی‌ثانیه نسبت به قله تبدیل شده است. فرکانس نمونه‌برداری فایل آماده مشخص نیست.}{fig:waves}
+\subsection{Parameter sensitivity}
+For finch K-Means, $k=2$ gave a silhouette of 0.706, DB of 0.492, and CH of 7,946.1. All three were the best among the tested cluster counts. At $k=3$, the fraction of variance within clusters decreased from 0.381 to 0.291, but the silhouette fell to 0.345 as the broad central region was split. In the pre-extracted data, all three indices favored $k=3$. Its silhouette fell from 0.745 at $k=3$ to 0.578 at $k=4$. Within-cluster squared error decreased with increasing $k$ on both datasets (Figure~\ref{fig:kmeans}).
+\panel[0.88]{kmeans_sweep.pdf}{K-Means sensitivity to cluster count. Within-cluster sum of squares is normalized by total sum of squares separately for each dataset.}{fig:kmeans}
 
-\subsection{حساسیت به تعداد خوشه‌ها و پارامترهای چگالی}
-در فنچ، $k=2$ سیلوئت ۰٫۷۰۶، \lr{DB} برابر ۰٫۴۹۲ و \lr{CH} برابر ۷۹۴۶٫۱ داشت. هر سه شاخص در بین مقادیر آزموده‌شده از این انتخاب پشتیبانی کردند. با افزایش $k$ از ۲ به ۳، خطای درون‌خوشه‌ای از ۳۸٫۱ به ۲۹٫۱ درصد پراکندگی کل رسید، اما سیلوئت از ۰٫۷۰۶ به ۰٫۳۴۵ افت کرد. شکل \ref{fig:zebra} نشان می‌دهد در $k=3$، ابر مرکزی نیز تقسیم می‌شود. در مجموعهٔ آماده، هر سه شاخص در $k=3$ بهتر از $k=2$ و $k=4$ بودند. کاهش سیلوئت از ۰٫۷۴۵ در سه خوشه به ۰٫۵۷۸ در چهار خوشه با شکستن یکی از گروه‌های فشرده سازگار است. مجموع مربعات درون‌خوشه‌ای در هر دو مجموعه با افزایش $k$ کاهش یافت و به‌تنهایی معیار انتخاب $k$ نبود.
-\paperfigure{kmeans_sweep.pdf}{تغییر مجموع مربعات درون‌خوشه‌ای نرمال‌شده و سه شاخص ارزیابی برای \lr{K-Means} در بازهٔ $2\le k\le8$.}{fig:kmeans}
+At \texttt{minPts}$=20$ in the finch data, increasing $\varepsilon$ from 0.490 to 2.548 reduced the number of clusters from six to two and reduced the fraction of noise from 58.42\% to 7.34\%. At $\varepsilon=3.430$, these groups merged into one cluster. At the selected $\varepsilon=2.548$, raising \texttt{minPts} from 5 to 20 reduced the number of groups from five to two and raised the noise fraction from 2.45\% to 7.34\%. In the pre-extracted data at \texttt{minPts}$=30$, a radius of 0.146 yielded one group with 7.61\% coverage, 0.464 yielded three groups with 99.13\% coverage, and 0.663 yielded two groups. Thus, because changing the radius can both absorb small clusters and join large ones, the number of apparent groups depended on the coverage--separation trade-off (Figure~\ref{fig:dbscan}).
+\panel[0.88]{dbscan_sweep.pdf}{Cluster count and noise fraction across the DBSCAN grid. The radius is shown on a logarithmic scale in dataset-specific PC units.}{fig:dbscan}
 
-در فنچ با \lr{minPts=20}، افزایش $\varepsilon$ از ۰٫۴۹۰ به ۲٫۵۴۸، تعداد خوشه‌ها را از ۶ به ۲ و سهم نویز را از ۵۸٫۴۲ به ۷٫۳۴ درصد رساند. در $\varepsilon=3.430$ همان دو گروه به یک گروه متصل شدند و سیلوئت تعریف‌پذیر نبود. در $\varepsilon=2.548$، تغییر \lr{minPts} از ۵ به ۲۰، تعداد خوشه‌ها را از ۵ به ۲ و نویز را از ۲٫۴۵ به ۷٫۳۴ درصد تغییر داد. در دادهٔ آماده با \lr{minPts=30}، شعاع ۰٫۱۴۶ فقط یک گروه با پوشش ۷٫۶۱ درصد داشت، شعاع ۰٫۴۶۴ سه گروه با پوشش ۹۹٫۱۳ درصد ساخت و در ۰٫۶۶۳ دو گروه حاصل شد. این تغییرها نشان می‌دهند شعاع بسیار کوچک ساختار را پراکنده می‌کند و شعاع بیش از حد بزرگ می‌تواند گروه‌های نزدیک را به هم وصل کند. افزایش آستانهٔ تعداد همسایه‌ها، انعطاف روش برای حفظ گروه‌های کم‌چگالی را کاهش می‌دهد.
-\paperfigure{dbscan_sweep.pdf}{تعداد خوشه‌ها و درصد نویز به‌عنوان تابع شعاع و حداقل تعداد نقاط. محور شعاع لگاریتمی است و واحد شعاع به مقیاس \lr{PCA} همان داده وابسته است.}{fig:dbscan}
-
-\subsection{الگوی اسپایک پیرامون محرک‌ها}
-هر سه خوشه در پنجرهٔ یک‌ثانیه‌ای به‌طور توصیفی افزایش نرخ پس از شروع داشتند. بیشترین افزایش میانگین در هر سه خوشه برای \lr{Tones} دیده شد. تغییر نرخ در خوشهٔ اول برای \lr{BOS}، \lr{Tones} و \lr{White Noise} به‌ترتیب ۶٫۶۳، ۱۲٫۸۶ و ۹٫۲۵ هرتز بود. خوشهٔ سوم نرخ کلی پایین‌تری داشت و به همان ترتیب ۲٫۱۹، ۳٫۷۶ و ۳٫۰۰ هرتز افزایش نشان داد. بخشی از اختلاف نرخ پس از شروع از تفاوت نرخ پیش از شروع ناشی می‌شد. جدول \ref{tab:stimulus} این دو مؤلفه را برای هر گروه نشان می‌دهد.
+\subsection{Onset-aligned stimulus responses}
+The mean one-second rate change after onset was positive for every cluster and stimulus. Tones had the largest descriptive increase in each cluster (Table~\ref{tab:stimulus}), but the primary window yielded no significant omnibus difference after the within-window Holm adjustment (all $p_{\mathrm{Holm}}\ge 0.2133$). The 1.5 s window also yielded no significant difference. In the exploratory 0.5 s window, the effects for clusters 1 and 2 persisted after correction across the full set of nine tests ($p_{\mathrm{Holm}}=0.0027$, $\eta^2=0.268$ and $p_{\mathrm{Holm}}=0.0224$, $\eta^2=0.205$, respectively). Their mean half-second rate changes for BOS, tones, and white noise were 1.00, 18.86, and 20.00 Hz in cluster 1 and 1.75, 13.33, and 13.50 Hz in cluster 2. These omnibus comparisons test overall differences among the three stimuli.
 
 \begin{table}[H]
 \centering
-\caption{نرخ پایه، نرخ پس از شروع و تغییر نرخ برای پنجرهٔ یک‌ثانیه‌ای، بر حسب هرتز. بازهٔ اطمینان ۹۵ درصد به میانگین تغییر نرخ مربوط است.}
+\caption{Mean onset-aligned rates in the primary one-second analysis. The 95\% bootstrap CI describes the mean paired change. Rates are in Hz.}
 \label{tab:stimulus}
 \small
-\begin{tabular}{clrrrc}
+\begin{tabular}{clrrrr}
 \toprule
-خوشه & محرک & پیش & پس & تغییر & بازهٔ اطمینان \\
+Cluster & Stimulus & Pre-onset & Post-onset & Change & 95\% CI \\
 \midrule
-۱ & \lr{BOS} & ۳٫۳۱ & ۹٫۹۴ & ۶٫۶۳ & \lr{[3.56, 9.63]} \\
-۱ & \lr{Tones} & ۶٫۹۵ & ۱۹٫۸۱ & ۱۲٫۸۶ & \lr{[8.14, 17.52]} \\
-۱ & \lr{White Noise} & ۶٫۵۰ & ۱۵٫۷۵ & ۹٫۲۵ & \lr{[4.56, 13.75]} \\
-۲ & \lr{BOS} & ۲٫۷۵ & ۷٫۰۰ & ۴٫۲۵ & \lr{[2.38, 6.38]} \\
-۲ & \lr{Tones} & ۵٫۳۸ & ۱۵٫۳۳ & ۹٫۹۵ & \lr{[6.57, 13.81]} \\
-۲ & \lr{White Noise} & ۳٫۶۹ & ۱۱٫۸۸ & ۸٫۱۹ & \lr{[4.38, 12.13]} \\
-۳ & \lr{BOS} & ۱٫۰۰ & ۳٫۱۹ & ۲٫۱۹ & \lr{[0.81, 3.69]} \\
-۳ & \lr{Tones} & ۲٫۰۵ & ۵٫۸۱ & ۳٫۷۶ & \lr{[2.10, 5.81]} \\
-۳ & \lr{White Noise} & ۰٫۶۹ & ۳٫۶۹ & ۳٫۰۰ & \lr{[1.19, 4.94]} \\
+1 & BOS & 3.31 & 9.94 & 6.63 & [3.56, 9.63] \\
+1 & Tones & 6.95 & 19.81 & 12.86 & [8.14, 17.52] \\
+1 & White noise & 6.50 & 15.75 & 9.25 & [4.56, 13.75] \\
+2 & BOS & 2.75 & 7.00 & 4.25 & [2.38, 6.38] \\
+2 & Tones & 5.38 & 15.33 & 9.95 & [6.57, 13.81] \\
+2 & White noise & 3.69 & 11.88 & 8.19 & [4.38, 12.13] \\
+3 & BOS & 1.00 & 3.19 & 2.19 & [0.81, 3.69] \\
+3 & Tones & 2.05 & 5.81 & 3.76 & [2.10, 5.81] \\
+3 & White noise & 0.69 & 3.69 & 3.00 & [1.19, 4.94] \\
 \bottomrule
 \end{tabular}
 \end{table}
+\panel[0.87]{stimulus_analysis.pdf}{Onset-aligned firing-rate histograms for each K-Means cluster (left) and stimulus-specific changes in the primary one-second window with 95\% bootstrap intervals (right). Zero denotes stimulus onset for the histograms and no rate change for the effect estimates.}{fig:stimulus}
 
-در پنجرهٔ اصلی، مقدارهای $p$ اصلاح‌شده در همان پنجره برای خوشه‌های ۱ تا ۳ به‌ترتیب ۰٫۳۱۵۴، ۰٫۲۱۳۳ و ۰٫۴۹۷۲ بود. با پنجرهٔ ۱٫۵ ثانیه‌ای نیز شواهد معناداری به دست نیامد. در پنجرهٔ نیم‌ثانیه‌ای، پس از اصلاح برای هر نه آزمون، اثر برای خوشهٔ اول ($p=0.0027$، $\eta^2=0.268$) و دوم ($p=0.0224$، $\eta^2=0.205$) قابل مشاهده بود. در همین پنجره، میانگین تغییر نرخ برای \lr{BOS} در خوشه‌های ۱ و ۲ برابر ۱٫۰۰ و ۱٫۷۵ هرتز بود. برای \lr{Tones} این مقادیر ۱۸٫۸۶ و ۱۳٫۳۳ و برای \lr{White Noise} برابر ۲۰٫۰۰ و ۱۳٫۵۰ هرتز بودند. این مقادیر جهت تفاوت را توصیف می‌کنند. آزمون جایگشتی گزارش‌شده کلی است و زوج مشخصی از محرک‌ها را به‌تنهایی آزمون نمی‌کند.
-\paperfigure{stimulus_analysis.pdf}{سمت چپ، نرخ اسپایک هم‌تراز با شروع محرک در هر خوشه. سمت راست، میانگین اختلاف نرخ بعد و قبل از شروع با بازهٔ اطمینان بازنمونه‌گیری، برای پنجرهٔ اصلی.}{fig:stimulus}
+\section{Discussion}
+The results support different levels of agreement across clustering methods in the two datasets. In the raw finch recording, DBSCAN obtained the highest three internal scores at the cost of leaving 7.34\% of detected waveforms unassigned. The best K-Means solution in its sweep used two clusters and had a silhouette of 0.706 with complete coverage. Both findings suggest that the broad finch distribution is usefully described at a two-group scale, while the preferred noise treatment depends on the application. In the pre-extracted data, the main three-way partition was shared across several methods. The common-support analysis shows how a small number of exclusions can improve internal metrics without materially changing the partition.
 
-\section{بحث}
-کیفیت افراز در دو دیتاست از هندسهٔ متفاوت شکل موج‌ها اثر گرفت. ثبت فنچ از آشکارسازی مستقیم سیگنال خام به دست آمد. تغییرات دامنه، نویز و قله‌های گذرای ثبت می‌توانند نقاط پراکنده تولید کنند. هم‌زمان، تصویر دوبعدی حدود ۲۵٫۷ درصد واریانس شکل موج‌های فنچ را کنار می‌گذارد. امکان دارد بعضی اختلاف‌های شکل زمانی در مؤلفه‌های بعدی وجود داشته باشند. شکل \ref{fig:waves} نشان می‌دهد که در افراز سه‌خوشه‌ای فنچ بقای تفاوت دامنه در تعریف فاصله بر گروه‌بندی اثر داشته است. در فایل آماده سهم واریانس دو مؤلفه بیشتر و گروه‌ها فشرده‌تر بود. توافق چند روش در این داده با جدایی هندسی قوی‌تری که در شکل \ref{fig:pca} دیده می‌شود سازگار است.
+Several factors constrain the interpretation. Peak polarity, the onset transient, and the enforced 1 ms peak spacing affect which events survive extraction. The spacing rule also limits the use of shorter interspike intervals as an independent quality check \cite{hill}. The two-PC restriction discards approximately 25.7\% of waveform variance in the finch recording and 10.7\% in the pre-extracted data. Preserving amplitude also lets high-amplitude events influence Euclidean separations. Finally, the evaluation uses internal indices on the same recordings used for tuning. The estimated groups represent waveform classes. Validating their neuronal origin would require reference labels, repeated recordings, or independent physiological checks.
 
-خوشه‌بندی چگالی‌محور در فنچ به دلیل امکان کنارگذاشتن نقاط پراکنده و تعیین تعداد گروه از روی همسایگی، تفکیک عددی بهتری در فضای بررسی‌شده ایجاد کرد. \lr{K-Means} با دو خوشه و پوشش کامل نیز سیلوئت ۰٫۷۰۶ کسب کرد و تصویری نزدیک از تقسیم کلی داده به دست داد. شاخص‌های گزارش‌شده درونی‌اند و داده‌ها برچسب مرجع واحدهای عصبی ندارند. شماره‌های خوشه را باید به‌عنوان دسته‌های شکل موج تفسیر کرد. آشکارساز فنچ فقط قله‌های مثبت را می‌بیند. فاصلهٔ تحمیلی یک میلی‌ثانیه نیز بررسی مستقل فاصله‌های بین‌اسپایکِ کوتاه را محدود می‌کند \cite{hill}.
+The half-second analysis suggests that transient differences close to onset can weaken as the averaging window grows. The finding is exploratory and conditional on the three-group K-Means partition. Stimulus durations were unavailable, and permutation validity depends on the exchangeability of presentations. Slow drifts in firing rate or changes in stimulus scheduling could affect that assumption. The analysis supports time-window-dependent differences in the recorded response and leaves stimulus specificity at the single-neuron level unresolved.
 
-تحلیل کوتاه‌پنجره از تفاوت زمانی پاسخ در دو خوشه پشتیبانی می‌کند، درحالی‌که این اختلاف در پنجرهٔ اصلی و پنجرهٔ طولانی‌تر آشکار نبود. پاسخ گذرا نزدیک شروع محرک و رقیق‌شدن آن در میانگین یک‌ثانیه‌ای توضیح محتمل این الگو است. چون مدت واقعی محرک، ساختار تکرار آزمایش و برچسب نورون‌ها مشخص نیست، این نتیجه به پنجره‌های تعریف‌شده، افراز سه‌خوشه‌ای و همین ثبت محدود است. تغییر آهستهٔ نرخ در طول ثبت نیز می‌تواند بر فرض تبادل‌پذیری ارائه‌ها اثر بگذارد.
+\section{Conclusion}
+On the finch data, DBSCAN produced a high-scoring two-group solution with partial coverage, and K-Means also favored two groups when cluster count was varied. On the pre-extracted data, three prominent groups were recovered and the selected DBSCAN, K-Means, and GMM fits agreed on the shared set of observations. The tone, white-noise, and BOS responses differed in two clusters within the exploratory half-second window, while the primary one-second analysis showed no significant difference.
 
-\section{نتیجه‌گیری}
-پنج روش خوشه‌بندی از ابتدا پیاده‌سازی، روی هر دو دیتاست اجرا و با سه شاخص درونی مقایسه شدند. در فنچ، \lr{DBSCAN} دو گروه با سیلوئت ۰٫۷۴۹ و پوشش ۹۲٫۶۶ درصد به دست داد. در شکل‌موج‌های آماده، سه گروه عمده پایدار بودند و سه الگوریتم روی نقاط مشترک به افراز یکسان رسیدند. تحلیل محرک اختلافی در پنجرهٔ اصلی یک‌ثانیه‌ای نشان نداد و در پنجرهٔ نیم‌ثانیه‌ای برای دو خوشه شواهدی از وابستگی تغییر نرخ به نوع محرک به دست آمد.
+\section*{Data and code availability}
+The submission archive contains both inputs, the Python implementations, the exact extracted waveform matrix, assignments, parameter sweeps, trial-level response tables, and vector figures. The source code and preview figures are available on \href{https://github.com/Mohammadmsh84/LMB-HW3}{GitHub}.
 
-\clearpage
-\begin{latin}
-\renewcommand{\refname}{\rl{منابع}}
+From the extracted archive, run \texttt{python code/run\_analysis.py}. The script uses the random seed \texttt{402101996}.
+
 \begin{thebibliography}{99}
-\raggedright
+\small\raggedright
 \bibitem{hill} Hill, D. N., Mehta, S. B., and Kleinfeld, D. (2011).
 Quality metrics to accompany spike sorting of extracellular signals.
 \textit{Journal of Neuroscience}, 31(24), 8699--8705.
 \href{https://doi.org/10.1523/JNEUROSCI.0971-11.2011}{doi:10.1523/JNEUROSCI.0971-11.2011}.
-
 \bibitem{arthur} Arthur, D., and Vassilvitskii, S. (2007).
 k-means++: The advantages of careful seeding. \textit{Proceedings of SODA}, 1027--1035.
-
 \bibitem{ward} Ward, J. H. (1963). Hierarchical grouping to optimize an objective function.
 \textit{Journal of the American Statistical Association}, 58(301), 236--244.
 \href{https://doi.org/10.1080/01621459.1963.10500845}{doi:10.1080/01621459.1963.10500845}.
-
 \bibitem{mullner} Müllner, D. (2011). Modern hierarchical, agglomerative clustering algorithms.
 \href{https://arxiv.org/abs/1109.2378}{arXiv:1109.2378}.
-
 \bibitem{kohonen} Kohonen, T. (1990). The self-organizing map.
 \textit{Proceedings of the IEEE}, 78(9), 1464--1480.
 \href{https://doi.org/10.1109/5.58325}{doi:10.1109/5.58325}.
-
 \bibitem{ester} Ester, M., Kriegel, H.-P., Sander, J., and Xu, X. (1996).
 A density-based algorithm for discovering clusters in large spatial databases with noise.
 \textit{Proceedings of KDD}, 226--231.
-
 \bibitem{em} Dempster, A. P., Laird, N. M., and Rubin, D. B. (1977).
 Maximum likelihood from incomplete data via the EM algorithm.
 \textit{Journal of the Royal Statistical Society: Series B}, 39(1), 1--22.
 \href{https://doi.org/10.1111/j.2517-6161.1977.tb01600.x}{doi:10.1111/j.2517-6161.1977.tb01600.x}.
-
 \bibitem{sil} Rousseeuw, P. J. (1987). Silhouettes: A graphical aid to the interpretation and validation of cluster analysis.
 \textit{Journal of Computational and Applied Mathematics}, 20, 53--65.
 \href{https://doi.org/10.1016/0377-0427(87)90125-7}{doi:10.1016/0377-0427(87)90125-7}.
-
 \bibitem{db} Davies, D. L., and Bouldin, D. W. (1979). A cluster separation measure.
 \textit{IEEE Transactions on Pattern Analysis and Machine Intelligence}, 1(2), 224--227.
 \href{https://doi.org/10.1109/TPAMI.1979.4766909}{doi:10.1109/TPAMI.1979.4766909}.
-
-\bibitem{ch} Caliński, T., and Harabasz, J. (1974). A dendrite method for cluster analysis.
+\bibitem{ch} {\fontspec{Latin Modern Roman}Caliński}, T., and Harabasz, J. (1974). A dendrite method for cluster analysis.
 \textit{Communications in Statistics}, 3(1), 1--27.
 \href{https://doi.org/10.1080/03610927408827101}{doi:10.1080/03610927408827101}.
 \end{thebibliography}
-\end{latin}
 \end{document}

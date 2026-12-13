@@ -1,28 +1,84 @@
-# LMB Homework 3 · Spike sorting
+# Comparing Unsupervised Spike Sorting Methods
 
-A Python analysis of extracellular spikes for the Learning in Brain and Machines course, by Mohammad Mahdi Shamsaei. The pipeline detects spikes in a raw zebra finch recording, projects spike waveforms onto two principal components, and compares K-Means, Ward hierarchical clustering, SOM, DBSCAN, and GMM–EM across two datasets.
+A reproducible comparison of K-Means, Ward agglomeration, a self-organizing map, DBSCAN, and GMM–EM on a raw zebra finch recording and a pre-extracted waveform dataset. The analysis uses two principal components of each waveform and compares stimulus-aligned responses to bird's own song (BOS), tones, and white noise.
 
-## Download
+Mohammad Mahdi Shamsaei · Learning in Brain and Machines · Homework 3
 
-- [Complete submission ZIP](LMB_HW3_MohammadMahdiShamsaei_402101996.zip) includes the Python code, both MATLAB datasets, figures, numerical results, assignment statement, and editable report with the Arad fonts.
-- [Persian report (PDF)](LMB_HW3_Report_402101996.pdf) and [LaTeX source](LMB_HW3_Report_402101996.tex). Build the report from the extracted archive so the source can find its figures and fonts.
+[Download complete ZIP](LMB_HW3_MohammadMahdiShamsaei_402101996.zip) · [Read the scientific article (PDF)](LMB_HW3_Report_402101996.pdf) · [LaTeX source](LMB_HW3_Report_402101996.tex) · [Python source](code/)
+
+## Results
+
+| Dataset | Waveforms | PCA variance retained | Selected DBSCAN fit | Silhouette |
+| --- | ---: | ---: | --- | ---: |
+| Raw zebra finch recording | 4,889 | 74.26% | 2 clusters, 92.66% coverage | 0.749 |
+| Pre-extracted spikes | 460 | 89.33% | 3 clusters, 99.13% coverage | 0.755 |
+
+Silhouette was computed on the waveforms assigned by DBSCAN. On the 456 common pre-extracted waveforms, DBSCAN, K-Means, and GMM–EM produced the same partition. The primary one-second analysis found no significant stimulus differences. In the exploratory half-second window, clusters 1 and 2 showed stimulus effects after correction across all nine tests.
+
+![Two-dimensional PCA maps before clustering](figures/pca_unlabelled.png)
+
+## Cluster assignments
+
+Each panel compares methods on the same PCA axes. Gray crosses indicate observations left unassigned by DBSCAN.
+
+**Zebra finch recording**
+
+![Five clustering solutions for the zebra finch recording](figures/zebra_clusters.png)
+
+**Pre-extracted spike waveforms**
+
+![Five clustering solutions for the pre-extracted waveforms](figures/spikes_clusters.png)
+
+## Waveform and stimulus analysis
+
+![Mean waveform and standard deviation by K-Means cluster](figures/mean_waveforms.png)
+
+![Stimulus-aligned rates and bootstrap confidence intervals](figures/stimulus_analysis.png)
+
+## Detection and parameter sensitivity
+
+<details>
+<summary>View the preprocessing trace and parameter sweeps</summary>
+
+![Raw and band-pass-filtered trace with detected spikes](figures/preprocessing.png)
+
+![K-Means evaluation as the number of clusters changes](figures/kmeans_sweep.png)
+
+![DBSCAN cluster counts and noise fraction across parameter settings](figures/dbscan_sweep.png)
+
+</details>
 
 ## Reproduce the analysis
 
-Use Python 3.10 or later. Extract the ZIP, open a terminal in the extracted folder, and run:
+Use Python 3.10 or later. Download and extract the complete ZIP, which includes the original MATLAB input files. Run these commands from the extracted folder.
 
 ```bash
 python -m pip install -r requirements.txt
 python code/run_analysis.py
 ```
 
-The script reads the MATLAB inputs in `data/`, writes assignments and evaluation tables to `results/`, and saves PDF figures in `report/figures/`. To rebuild the report, follow the XeLaTeX instructions in the archive’s README.
+The analysis reads both `.mat` files in `data/`, writes tabular and array outputs to `results/`, and regenerates the vector figures in `report/figures/`. Use `--help` for custom input and output paths. The Ward distance cache and exact silhouette evaluation can use several hundred megabytes of memory.
 
-## Results at a glance
+| Path | Contents |
+| --- | --- |
+| `code/` | Detection, PCA, five clustering methods, metrics, and trial-level statistics |
+| `data/` | Original MATLAB inputs |
+| `results/*_metrics.csv` | Internal validation and common-support comparisons |
+| `results/*_sweep.csv` | Full K-Means and DBSCAN parameter sweeps |
+| `results/*_labels.csv` and `*_arrays.npz` | Waveforms, PCA coordinates, and model assignments |
+| `results/zebra_waveforms.mat` and `.npy` | The 4,889 × 30 detected waveform matrix |
+| `results/stimulus_*.csv` | Trial rates, bootstrap intervals, permutation tests, and aligned histogram data |
+| `report/` | Scientific article, editable LaTeX source, vector figures, and Arad fonts |
+| `assignment/` | English version of the assignment brief and the original course PDF |
 
-| Dataset | Waveforms analyzed | Selected DBSCAN fit |
-| --- | ---: | --- |
-| Zebra finch recording | 4,889 detected waveforms | 2 clusters, 92.66% coverage, 0.749 silhouette |
-| Pre-extracted spikes | 460 waveforms | 3 clusters, 99.13% coverage, 0.755 silhouette |
+The MATLAB waveform export stores peak sample identifiers in both zero-based and one-based conventions. The `peak_sample_zero_based` CSV column uses Python indexing. Cluster IDs are ordered by size within each fit, with `-1` for DBSCAN noise. Metrics are blank in CSV and null in JSON when fewer than two clusters form.
 
-The reported coverage is the fraction of waveforms assigned to a cluster by DBSCAN. Silhouette is computed on those assigned points. The report also compares all five methods, explores parameter sensitivity, and evaluates onset-aligned responses to BOS, tones, and white noise.
+## Build the scientific article
+
+Use XeLaTeX from the extracted archive’s `report/` directory, which includes the fonts, vector figures, and the LaTeX source under its article filename.
+
+```bash
+cd report
+xelatex -output-driver="xdvipdfmx -E" -interaction=nonstopmode -halt-on-error LMB_HW3_Article_402101996.tex
+xelatex -output-driver="xdvipdfmx -E" -interaction=nonstopmode -halt-on-error LMB_HW3_Article_402101996.tex
+```

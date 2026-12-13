@@ -13,7 +13,7 @@ Mohammad Mahdi Shamsaei · Learning in Brain and Machines · Homework 3
 | Raw zebra finch recording | 4,889 | 74.26% | 2 clusters, 92.66% coverage | 0.749 |
 | Pre-extracted spikes | 460 | 89.33% | 3 clusters, 99.13% coverage | 0.755 |
 
-Silhouette was computed on the waveforms assigned by DBSCAN. On the 456 common pre-extracted waveforms, DBSCAN, K-Means, and GMM–EM produced the same partition. The primary one-second analysis found no significant stimulus differences. In the exploratory half-second window, clusters 1 and 2 showed stimulus effects after correction across all nine tests.
+Silhouette was computed on the waveforms assigned by DBSCAN. On the 456 common pre-extracted waveforms, DBSCAN, K-Means, and GMM–EM produced the same partition. The primary one-second analysis found no significant stimulus differences. The exploratory half-second window showed stimulus effects in clusters 1 and 2. A paired test also found a stimulus-dependent response contrast across clusters in the half-second window (Holm-adjusted p = 0.0060). At one second, that paired test yielded adjusted p = 0.3954. [Paired-test numerical results](results/stimulus_cluster_interaction.csv).
 
 ![Two-dimensional PCA maps before clustering](figures/pca_unlabelled.png)
 
@@ -67,7 +67,7 @@ The analysis reads both `.mat` files in `data/`, writes tabular and array output
 | `results/*_sweep.csv` | Full K-Means and DBSCAN parameter sweeps |
 | `results/*_labels.csv` and `*_arrays.npz` | Waveforms, PCA coordinates, and model assignments |
 | `results/zebra_waveforms.mat` and `.npy` | The 4,889 × 30 detected waveform matrix |
-| `results/stimulus_*.csv` | Trial rates, bootstrap intervals, permutation tests, and aligned histogram data |
+| `results/stimulus_*.csv` | Trial rates, bootstrap intervals, within-cluster and paired between-cluster permutation tests, and aligned histograms |
 | `report/` | Scientific article, editable LaTeX source, vector figures, and Arad fonts |
 | `assignment/` | English version of the assignment brief and the original course PDF |
 
@@ -82,3 +82,13 @@ cd report
 xelatex -output-driver="xdvipdfmx -E" -interaction=nonstopmode -halt-on-error LMB_HW3_Article_402101996.tex
 xelatex -output-driver="xdvipdfmx -E" -interaction=nonstopmode -halt-on-error LMB_HW3_Article_402101996.tex
 ```
+
+## Assignment coverage
+
+| Requirement | Evidence in the submission |
+| --- | --- |
+| Parts 1–2. Two datasets and raw-signal preprocessing | Original MAT files, 250–3,000 Hz Butterworth filtering, and zero-mean unit-variance normalization |
+| Part 3. Peak detection, 30-sample waveforms, and PCA | The detected waveform matrix and two unlabeled PCA plots |
+| Part 4. Five clustering methods and three validation indices | Custom algorithm implementations, both datasets' colored PCA plots, metric tables, and Ward scaling discussion |
+| Part 5. Comparative analysis | K-Means and DBSCAN sweeps, common-support metrics, and within-cluster and paired across-cluster stimulus analyses |
+| Part 6 and the scientific-article bonus | English article with abstract, introduction, materials and methods, results, discussion, conclusion, and references. Source code is in separate Python files. |

@@ -52,6 +52,8 @@ Raw trial files were not included in the earlier executable snapshot, and origin
 
 ## Output gallery
 
+For privacy, original panels displaying raw or reconstructed physiological traces, individual trial observations, unprocessed source medical images, or third-party stimulus photos are withheld. The gallery includes the retained derived results and aggregate summaries. The numerical source and charts report the supplied experiment; no new experimental measurements were collected.
+
 
 
 These recorded outputs are from the source submission; their original locations are indicated.
@@ -78,9 +80,6 @@ These recorded outputs are from the source submission; their original locations 
 
 ![confusion PCA95](confusion_PCA95.png)
 
-**hmax stages** — archived as `figures/hmax_stages.png`.
-
-![hmax stages](hmax_stages.png)
 
 **pca variance** — archived as `figures/pca_variance.png`.
 
@@ -103,9 +102,6 @@ These recorded outputs are from the source submission; their original locations 
 ![roc PCA95](roc_PCA95.png)
 
 
-**transform examples** — archived as `figures/transform_examples.png`.
-
-![transform examples](transform_examples.png)
 
 ### Final English report outputs
 
@@ -129,13 +125,7 @@ These recorded outputs are from the source submission; their original locations 
 
 ![final confusion PCA95](final-confusion_PCA95.png)
 
-**final hmax stages** — archived as `final-report/figures/hmax_stages.png`.
 
-![final hmax stages](final-hmax_stages.png)
-
-**final human bonus confidence scatter** — archived as `final-report/figures/human_bonus_confidence_scatter.png`.
-
-![final human bonus confidence scatter](final-human_bonus_confidence_scatter.png)
 
 **final human category performance** — archived as `final-report/figures/human_category_performance.png`.
 
@@ -174,9 +164,6 @@ These recorded outputs are from the source submission; their original locations 
 ![final roc PCA95](final-roc_PCA95.png)
 
 
-**final transform examples** — archived as `final-report/figures/transform_examples.png`.
-
-![final transform examples](final-transform_examples.png)
 
 
 ## Provenance

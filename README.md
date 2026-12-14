@@ -31,7 +31,7 @@ The original numeric seed corresponded to a student identifier. The released def
 ## Source and aggregate results
 
 - [Download the source code and aggregate numerical results](source-and-aggregate-results.zip) (original source hierarchy).
-- [Source file index](SOURCE_INDEX.txt).
+- [Source file index](SOURCE_INDEX.txt). The same source files and aggregate results are also available directly in their original folders below.
 - [results/eeg_handcrafted_summary.csv](results__eeg_handcrafted_summary.csv)
 - [results/eeg_singlem_summary.csv](results__eeg_singlem_summary.csv)
 - [results/q1_noise_summary.csv](results__q1_noise_summary.csv)

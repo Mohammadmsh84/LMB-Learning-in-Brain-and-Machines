@@ -1,0 +1,20 @@
+{
+  "complete_for_submission": false,
+  "checks": {
+    "model_predictions": true,
+    "model_metrics": true,
+    "report_source": true,
+    "report_pdf": true,
+    "behavioral_code": true,
+    "data_dictionary": true,
+    "readme": true,
+    "two_complete_baseline_subjects": false,
+    "behavioral_analysis_current": false,
+    "group_member_video": false,
+    "report_updated_after_data": true
+  },
+  "complete_baseline_subjects": [],
+  "behavioral_validation_error": null,
+  "video_seconds": null,
+  "manual_review": "Check participant experience notes, video narration by a group member, CW deadline, and the final PDF."
+}

@@ -1,0 +1,67 @@
+[
+  {
+    "representation": "Full",
+    "model": "SVM",
+    "params": {
+      "C": 10,
+      "gamma": "scale",
+      "kernel": "rbf"
+    },
+    "n_features": 256,
+    "validation_accuracy_for_selection": 0.7916666666666666,
+    "validation_auc_for_selection": 0.8705555555555555,
+    "preprocessing_seconds": 0.0016900519999580865,
+    "final_fit_seconds": 0.08568164700000125,
+    "calibration": "sigmoid, 5-fold fit-only CV; preprocessing inside CV"
+  },
+  {
+    "representation": "Full",
+    "model": "MLP",
+    "params": {
+      "hidden": [
+        128
+      ],
+      "alpha": 0.001
+    },
+    "n_features": 256,
+    "validation_accuracy_for_selection": 0.7416666666666667,
+    "validation_auc_for_selection": 0.8497222222222223,
+    "best_epoch": 13,
+    "preprocessing_seconds": 0.0016900519999580865,
+    "final_fit_seconds": 0.11174881900024047,
+    "calibration": "two-logit softmax; no post-hoc calibration"
+  },
+  {
+    "representation": "PCA95",
+    "model": "SVM",
+    "params": {
+      "C": 10,
+      "gamma": "scale",
+      "kernel": "rbf"
+    },
+    "n_features": 137,
+    "validation_accuracy_for_selection": 0.7833333333333333,
+    "validation_auc_for_selection": 0.8611111111111112,
+    "preprocessing_seconds": 0.013988654000058887,
+    "final_fit_seconds": 0.11836156300023504,
+    "calibration": "sigmoid, 5-fold fit-only CV; preprocessing inside CV"
+  },
+  {
+    "representation": "PCA95",
+    "model": "MLP",
+    "params": {
+      "hidden": [
+        64,
+        32
+      ],
+      "alpha": 0.01
+    },
+    "n_features": 137,
+    "validation_accuracy_for_selection": 0.725,
+    "validation_auc_for_selection": 0.8136111111111111,
+    "best_epoch": 9,
+    "preprocessing_seconds": 0.013988654000058887,
+    "final_fit_seconds": 0.06373337000013635,
+    "calibration": "two-logit softmax; no post-hoc calibration"
+  }
+]

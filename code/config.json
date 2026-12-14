@@ -1,0 +1,19 @@
+{
+  "seed": 25749,
+  "dataset_repo": "Serrelab/SerreOlivaPoggio-PNAS07",
+  "dataset_revision": "31b7c081c11e3d14586ce0678088da899e54150d",
+  "image_size": 256,
+  "gabor_sizes": [7, 9, 11, 13, 15, 17, 19, 21],
+  "orientations_degrees": [0, 45, 90, 135],
+  "c1_pool_sizes": [8, 10, 12, 14],
+  "c1_strides": [4, 5, 6, 7],
+  "patch_sizes": [4, 8],
+  "prototypes_per_size": 128,
+  "rbf_sigma": 0.5,
+  "noise_sd": 0.15,
+  "rotation_max_degrees": 90,
+  "pca_variance": 0.95,
+  "workers": 4,
+  "decision_timeout_seconds": 10,
+  "confidence_timeout_seconds": 15
+}

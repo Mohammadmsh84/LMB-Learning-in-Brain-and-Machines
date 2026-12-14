@@ -36,7 +36,7 @@ Raw trial files were not included in the earlier executable snapshot, and origin
 ## Source and aggregate results
 
 - [Download the source code and aggregate numerical results](source-and-aggregate-results.zip) (original source hierarchy).
-- [Source file index](SOURCE_INDEX.txt).
+- [Source file index](SOURCE_INDEX.txt). The same source files and aggregate results are also available directly in their original folders below.
 - [results/model/category_metrics.csv](results__model__category_metrics.csv)
 - [results/model/metrics.csv](results__model__metrics.csv)
 - [results/model/mlp_learning_curves.csv](results__model__mlp_learning_curves.csv)

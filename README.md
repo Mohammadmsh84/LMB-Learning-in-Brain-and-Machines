@@ -45,6 +45,8 @@ The original numeric seed corresponded to a student identifier. The released def
 
 ## Output gallery
 
+An example direct EEG waveform is omitted from this public edition; derived classification summaries are retained.
+
 
 
 These recorded outputs are from the source submission; their original locations are indicated.
@@ -73,9 +75,6 @@ These recorded outputs are from the source submission; their original locations 
 
 ![q2 best subjects](q2_best_subjects.png)
 
-**q2 example signal** — archived as `figures/q2_example_signal.png`.
-
-![q2 example signal](q2_example_signal.png)
 
 **q2 feature frequency** — archived as `figures/q2_feature_frequency.png`.
 

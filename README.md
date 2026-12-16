@@ -26,6 +26,6 @@ Clone this repository, then enter the assignment directory you want to run. Foll
 
 ## History and provenance
 
-All tracked files from every source default branch are preserved byte for byte under their source repository name. Original default-branch commits are retained as ancestors of this repository’s main branch. [MIGRATION.json](MIGRATION.json) records source commits, source tree hashes, and the complete file-to-blob mapping. The archived source repositories retain their original URLs and other references.
+All tracked files from every source default branch are preserved byte for byte under their source repository name. Original default-branch commits are retained as ancestors of this repository’s main branch. [MIGRATION.json](MIGRATION.json) records source commits, source tree hashes, and the complete file-to-blob mapping. This consolidated repository is the canonical location for the course. [HISTORY.md](HISTORY.md) links each original snapshot and commit history within this repository, so access does not depend on the separate source repositories.
 
 Authorship, acknowledgments, data conditions, and licenses inside each section continue to apply. The collection does not replace section-specific licenses.

@@ -1,0 +1,12 @@
+test_frame_quantization (__main__.Checks.test_frame_quantization) ... ok
+test_hmax_exact_prototype_match (__main__.Checks.test_hmax_exact_prototype_match) ... ok
+test_missing_is_not_an_error_and_duplicates_fail (__main__.Checks.test_missing_is_not_an_error_and_duplicates_fail) ... ok
+test_paired_challenge_uses_only_same_answered_images (__main__.Checks.test_paired_challenge_uses_only_same_answered_images) ... ok
+test_s1_fft_matches_direct_convolution (__main__.Checks.test_s1_fft_matches_direct_convolution) ... ok
+test_schedule_and_split_isolation (__main__.Checks.test_schedule_and_split_isolation) ... ok
+test_two_logit_softmax_and_learning (__main__.Checks.test_two_logit_softmax_and_learning) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.218s
+
+OK

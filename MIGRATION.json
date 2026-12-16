@@ -219,7 +219,14 @@
           "type": "blob",
           "sha": "d063b255fc0bf4928e396a70c47bbdaa67372c37"
         }
-      }
+      },
+      "preserved_refs": [
+        {
+          "source_ref": "refs/heads/main",
+          "source_sha": "aaab77d5c8c464d04ce488e5c49e189ada86f243",
+          "target_ref": "refs/heads/main"
+        }
+      ]
     },
     {
       "repository": "Mohammadmsh84/LMB-HW02-HMAX-Rapid-Visual-Categorization",
@@ -563,7 +570,14 @@
           "type": "blob",
           "sha": "40a068aa61eae60ae401ade9681d8f2b84e9c22c"
         }
-      }
+      },
+      "preserved_refs": [
+        {
+          "source_ref": "refs/heads/main",
+          "source_sha": "89d7ec531d90f8f0564b5bbc69fa9ddad6f40b35",
+          "target_ref": "refs/heads/main"
+        }
+      ]
     },
     {
       "repository": "Mohammadmsh84/LMB-HW3",
@@ -677,7 +691,14 @@
           "type": "blob",
           "sha": "1710a685d6abab2bb735bbbbb67d4d2dc04ad9ce"
         }
-      }
+      },
+      "preserved_refs": [
+        {
+          "source_ref": "refs/heads/main",
+          "source_sha": "6efc8076f52b8493cde2991c3d40dd31a767c49d",
+          "target_ref": "refs/heads/main"
+        }
+      ]
     }
   ]
 }

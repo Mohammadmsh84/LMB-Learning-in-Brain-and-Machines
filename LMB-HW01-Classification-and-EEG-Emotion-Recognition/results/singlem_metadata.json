@@ -1,0 +1,63 @@
+{
+  "model_config": {
+    "token_len": 128,
+    "n_heads": 8,
+    "d_model": 128,
+    "n_layers": 12,
+    "max_seq_len": 16,
+    "filter_num": 32,
+    "filter1_size": 3,
+    "filter2_size": 61,
+    "cnn_dropout": 0.3,
+    "cnn_features": 128,
+    "emb_n_heads": 4,
+    "emb_n_layers": 4,
+    "emb_seq_len": 5,
+    "emb_dim": 32,
+    "emb_d_model": 128,
+    "rep_dim": 16,
+    "mask_prob": 0.0
+  },
+  "input_scale": 0.01,
+  "input_unit": "microvolt",
+  "sample_rate_hz": 128.0,
+  "token_samples": 128,
+  "maximum_sequence_tokens": 16,
+  "config_fingerprint": "a889d6e6d82b51329e698744f5d4d9d0e002185aeba4c23c7d825a7bec084c33",
+  "corpus_fingerprint": "2c7763f6b68eb52cc03203d41b9c6bbef5cc86df82966b92c2a0d4ab1c1ad524",
+  "upstream_url": "https://github.com/ttlabtuat/SingLEM",
+  "commit": "6db5b5af95f12b6180ffa762723a71ef06c92a4b",
+  "checkpoint": "vendor\\checkpoints\\singlem_downstream_excluded.pt",
+  "checkpoint_sha256": "cb4c1b4f4a6fae99a984b883177e09b8c2fe44ed0d4c9a0ded3928dc425584bb",
+  "model_source_sha256": "f797aa7bb8731268168c4074da335f0c6e50aee8abc0a0255cb5ffcc28352712",
+  "frozen_parameters": 3271729,
+  "device": "cpu",
+  "torch_version": "2.13.0+cpu",
+  "preprocessing": {
+    "notch_Hz": 50,
+    "notch_Q": 30,
+    "bandpass_Hz": [
+      0.5,
+      50
+    ],
+    "butterworth_order": 4,
+    "resample_up": 32,
+    "resample_down": 125,
+    "assumed_input_unit": "microvolt",
+    "input_scale": 0.01,
+    "filter_scope": "each complete trial independently"
+  },
+  "token_starts": [
+    0,
+    96,
+    192,
+    288,
+    384,
+    480
+  ],
+  "token_stride": 96,
+  "tokens_per_ear": 6,
+  "dimensions": 192,
+  "trailing_samples_unused_per_segment": 32,
+  "no_fine_tuning": true
+}

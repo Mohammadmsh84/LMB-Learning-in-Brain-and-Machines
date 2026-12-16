@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "checks": [
+    "KNN matches independent reference",
+    "NearestMean matches independent reference",
+    "GaussianNaiveBayes matches independent reference",
+    "Parzen log densities match independent KDE; no underflow",
+    "10-Hz synthetic signal has alpha relative PSD >99%",
+    "Segments have exact 50% overlap and trial-preserving labels",
+    "Lossless cache-only inputs reproduce all 15 original feature matrices exactly",
+    "handcrafted: 15 subjects, 360 fits, isolated trials, train-only scaling",
+    "handcrafted: fold means and between-subject sample SD recompute exactly",
+    "singlem: 15 subjects, 360 fits, isolated trials, train-only scaling",
+    "singlem: fold means and between-subject sample SD recompute exactly",
+    "Q1: test set untouched, nested training subsets, full-size fit consistent",
+    "SingLEM: real checkpoint SHA-256 verified"
+  ]
+}

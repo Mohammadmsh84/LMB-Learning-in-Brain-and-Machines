@@ -1,0 +1,30 @@
+{
+  "best": {
+    "handcrafted": {
+      "selector": "F-test",
+      "model": "SVM",
+      "f1_macro_mean": 0.3356692198775414,
+      "f1_macro_std": 0.07682045243079,
+      "accuracy_mean": 0.401058201058201,
+      "accuracy_std": 0.081262282339325,
+      "f1_macro_observed_labels_mean": 0.3388342030425245,
+      "f1_macro_observed_labels_std": 0.0740637282321654
+    },
+    "singlem": {
+      "selector": "MI",
+      "model": "LDA",
+      "f1_macro_mean": 0.3156465117748465,
+      "f1_macro_std": 0.067210460870298,
+      "accuracy_mean": 0.3693121693121693,
+      "accuracy_std": 0.0731012678855237,
+      "f1_macro_observed_labels_mean": 0.3156465117748465,
+      "f1_macro_observed_labels_std": 0.067210460870298
+    }
+  },
+  "majority_baseline": {
+    "f1_mean": 0.19612420501309383,
+    "f1_std": 0.033730635075096195,
+    "accuracy_mean": 0.42539682539682533,
+    "accuracy_std": 0.10096179308367802
+  }
+}
